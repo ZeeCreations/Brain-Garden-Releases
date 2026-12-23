@@ -1,0 +1,27 @@
+# Registrar notice (push-based Registrar, Zee locked Dec 21 2026). When a Brain Garden release goes public, push ONE
+# "release-published" notice for it to ZeeCreations/shared-workflows. The Registrar registers that release (manifest,
+# registry, Notion Projects + Apps rows), reads it back, and writes the acknowledgement:
+#   https://github.com/ZeeCreations/shared-workflows/blob/registry/acks/brain-garden/<tag>.json
+# Brain Garden's build workflows publish a release only when the Mac .dmg files and the Windows .exe are all in it,
+# so this one event covers both platforms. Org secrets RELEASE_APP_ID + RELEASE_APP_PRIVATE_KEY reach this repo
+# because it is public and in ZeeCreations (transferred from arpeggi5150 Dec 23 2026).
+# Manual run: Actions -> Notify the Registrar -> Run workflow, with the tag (e.g. v0.1.1).
+name: Notify the Registrar
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to notify (e.g. v0.1.1)"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  notify:
+    uses: ZeeCreations/shared-workflows/.github/workflows/notify-registrar.yml@main
+    with:
+      app: brain-garden
+      tag: ${{ github.event.release.tag_name || inputs.tag }}
+    secrets: inherit
